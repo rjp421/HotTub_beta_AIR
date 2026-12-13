@@ -265,7 +265,8 @@ package scripts
 			{
 				camera = AppWide_Singleton.getLocalCamera();
 
-				debugMsg("startVideo->  camera: "+camera.name+"  localCamera: "+AppWide_Singleton.getInstance().localCamera.name+"  selectedCameraName: "+AppWide_Singleton.getInstance().appInfoObj.selectedCameraName);
+				// camera is null if the saved camera is missing
+				debugMsg("startVideo->  camera: "+(camera ? camera.name : "null")+"  selectedCameraName: "+AppWide_Singleton.getInstance().appInfoObj.selectedCameraName);
 				
 				if (camera)
 				{
@@ -342,6 +343,10 @@ package scripts
 					if (__h264Settings)
 						__localNetStream.videoStreamSettings = __h264Settings;
 					
+					// TODO:
+					// warn the user if no frames arrive within a few seconds (camera.currentFPS stays 0).
+					// the OBS Virtual Camera opens, but never sends any frames to AIR:
+					// https://github.com/airsdk/Adobe-Runtime-Support/issues/2567
 					__localNetStream.attachCamera(camera);
 					
 					if (!isPublishing())

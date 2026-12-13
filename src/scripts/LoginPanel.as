@@ -384,11 +384,15 @@ public function connect(_params:Object):void
 	} else {
 		ncURI += "rtmpe";
 	}
-	
+	/*
 	ncURI += "://media.whohacked.me"+((__appWideSingleton.appInfoObj.selectedConnectionProtocol=='rtmps' ? ":4430":"") || 
 										(__appWideSingleton.appInfoObj.selectedConnectionProtocol=='rtmpt' ? ":80":""))+
 										"/tub2010_server/"+_params.roomName.toLowerCase();
-	/*ncURI += "://192.168.10.104/tub2010_server/"+_params.roomName.toLowerCase();*/
+	*/
+	// RTMPS uses port 8443, since 443 is only the website
+	ncURI += "://192.168.10.192"+(__appWideSingleton.appInfoObj.selectedConnectionProtocol=='rtmps' ? ":8443" : "")+
+										"/tub2010_server/"+_params.roomName.toLowerCase();
+	
 	//ncURI += "://10.0.0.104/tub2010_server/"+_params.roomName.toLowerCase();/**/
 	//ncURI += "://media.whohacked.me/tub2010_server/"+_params.roomName.toLowerCase();
 	

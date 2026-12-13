@@ -32,9 +32,9 @@ package me.whohacked.app
 		private var __appWideEventDispatcher:AppWideEventDispatcher_Singleton;
 		
 		
-		// version 4, date 09-13-2023, build 01
-		public var version:Number = 40913202301;
-		public var debugMode:Boolean = false;
+		// version 4, date 09-15-2023, build 01
+		public var version:Number = 40915202301;
+		public var debugMode:Boolean = true;
 		
 		public var flashVars:Object;
 		public var statsTimer:Timer;

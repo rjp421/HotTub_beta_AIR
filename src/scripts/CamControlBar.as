@@ -19,6 +19,11 @@ protected function camOnOffBtn_clickHandler(event:MouseEvent):void
 	switch (camOnOffBtn.label)
 	{
 		case "TURN YOUR CAM ON":
+			parentApplication.lobby.mediaManager.startVideo(parentApplication.lobby.mediaManager.userID);
+			
+			// no camera was found, so leave everything showing the cam as off
+			if (!parentApplication.lobby.mediaManager.isMyVideoOn) break;
+			
 			camOnOffBtn.setStyle("color","#FF0000");
 			camOnOffBtn.label = "TURN YOUR CAM OFF";
 			for (var i:Object in parentApplication.lobby.userListPanel.userList_DP)
@@ -28,7 +33,6 @@ protected function camOnOffBtn_clickHandler(event:MouseEvent):void
 					parentApplication.lobby.userListPanel.userList_DP[i].isUsersVideoOn = true;
 				}
 			}
-			parentApplication.lobby.mediaManager.startVideo(parentApplication.lobby.mediaManager.userID);
 			parentApplication.lobby.userListPanel.userList_DG.invalidateList();
 			
 			/*

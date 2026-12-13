@@ -62,7 +62,7 @@ package me.whohacked.app
 			if (!localSO)
 			{
 				try	{
-					localSO = SharedObject.getLocal('HotTub', '/beta/HotTub.swf'); // CHANGE
+					localSO = SharedObject.getLocal('HotTub', '/'); // AIR rejects web paths (Error #2134)
 					
 					// clear SO - debug only
 					//localSO.clear();

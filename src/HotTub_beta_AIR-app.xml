@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<application xmlns="http://ns.adobe.com/air/application/50.0">
+<application xmlns="http://ns.adobe.com/air/application/51.5">
 	<id>me.whohacked.HotTub</id>
 	<versionNumber>0.0.3</versionNumber>
 	<filename>HotTub_beta_AIR</filename>
