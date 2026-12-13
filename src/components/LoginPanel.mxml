@@ -391,25 +391,25 @@
 								   label="RTMPE" value="RTMP" 
 								   layoutDirection="rtl" height="100%" 
 								   fontSize="11" 
-								   toolTip="Use the encrypted RTMPE (TCP port 1935) protocol, recommended."/>
+								   toolTip="{'Use the encrypted RTMPE (TCP port '+ServerSettings.getPorts('rtmpe')+') protocol, recommended.'}"/>
 					<s:RadioButton id="selectedConnectionProtocol_RTMPS_RB"
 								   group="{selectedConnectionProtocol_RBG}"
 								   label="RTMPS" value="RTMPS" 
 								   layoutDirection="rtl" height="100%"  
 								   fontSize="11" 
-								   toolTip="Use the RTMPS (TCP port 443 (4430) using SSL/TLS encryption) protocol, EXPERIMENTAL!"/>
+								   toolTip="{'Use the RTMPS (TCP port '+ServerSettings.getPorts('rtmps')+' using SSL/TLS encryption) protocol, EXPERIMENTAL!'}"/>
 					<s:RadioButton id="selectedConnectionProtocol_RTMPT_RB"
 								   group="{selectedConnectionProtocol_RBG}"
 								   label="RTMPTE" value="RTMPT" 
 								   layoutDirection="rtl" height="100%" 
 								   fontSize="11" 
-								   toolTip="Use the encrypted RTMPTE (TCP port 80 (81) HTTP) protocol, EXPERIMENTAL!"/>
+								   toolTip="{'Use the encrypted RTMPTE (TCP port '+ServerSettings.getPorts('rtmpte')+' HTTP) protocol, EXPERIMENTAL!'}"/>
 					<s:RadioButton id="selectedConnectionProtocol_RTMFP_RB"
 								   group="{selectedConnectionProtocol_RBG}"
 								   label="RTMFP" value="RTMFP" 
 								   layoutDirection="rtl" height="100%" 
 								   fontSize="11" 
-								   toolTip="Use the encrypted RTMFP (UDP ports 1935,19350-65535) protocol. May help reduce lag and other connection issues, EXPERIMENTAL!"/>
+								   toolTip="{'Use the encrypted RTMFP (UDP ports '+ServerSettings.getPorts('rtmfp')+') protocol. May help reduce lag and other connection issues, EXPERIMENTAL!'}"/>
 				</s:HGroup>
 			</s:VGroup>
 			
@@ -444,13 +444,8 @@
 		<mx:Text id="registerURL_T" width="80%"
 				 selectable="true"
 				 condenseWhite="true"
-				 link="registerURL_linkHandler(event)">
-			<mx:htmlText>
-				<![CDATA[
-					<a href='event:https://whohacked.me/register' target='_blank'>CREATE/EDIT YOUR ACCOUNT @ https://whohacked.me/register</a>
-				]]>
-			</mx:htmlText>
-		</mx:Text>
+				 htmlText="{ServerSettings.getRegisterLink()}"
+				 link="registerURL_linkHandler(event)"/>
 		
 		
 		

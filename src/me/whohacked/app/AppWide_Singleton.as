@@ -271,7 +271,7 @@ package me.whohacked.app
 		
 		public function setAppInfo(arg:String, val:*):void
 		{
-			debugMsg("setAppInfo->  " +  arg + " = " + val);
+			debugMsg("setAppInfo->  " +  arg + " = " + (arg == "pass" ? "***" : val));
 			
 			var tmpArr:ArrayList;
 			

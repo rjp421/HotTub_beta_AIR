@@ -19,6 +19,7 @@ import me.whohacked.app.AppWideEventDispatcher_Singleton;
 import me.whohacked.app.AppWide_Singleton;
 import me.whohacked.app.IconManager_Singleton;
 import me.whohacked.app.LocalSOManager_Singleton;
+import me.whohacked.app.ServerSettings;
 
 import scripts.net.NetConnectionManager;
 
@@ -107,7 +108,7 @@ private function onApplicationCompleteHandler(event:Event):void
 			(__appWideSingleton.flashVars.url.length))
 		{
 			//parentApplication.applicationBar.applicationBar_titleText_L.text = "BongTVLive.com";
-			registerURL_T.htmlText = "<a href='event:https://whohacked.me/register' target='new'>CREATE/EDIT YOUR ACCOUNT @ https://whohacked.me/register</a>";
+			registerURL_T.htmlText = ServerSettings.getRegisterLink();
 			
 			/*
 			var urlArr:Array = __appWideSingleton.flashVars.url.toString().split("/");
@@ -301,7 +302,12 @@ private function loginBtn_clickHandler(event:*):void
 			break;
 			case "Cancel":
 				loginBtn.label = "Login";
+				// the user chose to stop, do not auto-reconnect
+				__appWideSingleton.loggedOut = true;
+				// disconnect() only closes a finished connection, this also stops one that is still connecting
+				nc.close();
 				disconnect();
+				setLoginStatusInfo("Login cancelled.");
 			break;
 		}
 	//}// end if banned
@@ -389,9 +395,8 @@ public function connect(_params:Object):void
 										(__appWideSingleton.appInfoObj.selectedConnectionProtocol=='rtmpt' ? ":80":""))+
 										"/tub2010_server/"+_params.roomName.toLowerCase();
 	*/
-	// RTMPS uses port 8443, since 443 is only the website
-	ncURI += "://192.168.10.192"+(__appWideSingleton.appInfoObj.selectedConnectionProtocol=='rtmps' ? ":8443" : "")+
-										"/tub2010_server/"+_params.roomName.toLowerCase();
+	// the host and ports are in ServerSettings.as
+	ncURI = ServerSettings.getServerURI(ncURI, _params.roomName);
 	
 	//ncURI += "://10.0.0.104/tub2010_server/"+_params.roomName.toLowerCase();/**/
 	//ncURI += "://media.whohacked.me/tub2010_server/"+_params.roomName.toLowerCase();
