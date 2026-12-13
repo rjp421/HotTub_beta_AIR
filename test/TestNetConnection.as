@@ -1,6 +1,7 @@
 package
 {
 	import flash.events.NetStatusEvent;
+	import flash.net.Responder;
 	
 	import scripts.net.NetConnectionManager;
 	
@@ -23,6 +24,16 @@ package
 			
 			arguments.unshift(command);
 			super.createNetConnection.apply(this, arguments);
+		}
+		
+		
+		override public function call(command:String, responder:Responder, ... arguments):void
+		{
+			if (command == "heartbeat")
+				TestDriver.log("HEARTBEAT");
+			
+			arguments.unshift(command, responder);
+			super.call.apply(this, arguments);
 		}
 		
 		

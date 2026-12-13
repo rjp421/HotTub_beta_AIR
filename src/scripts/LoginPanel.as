@@ -454,6 +454,8 @@ public function connect(_params:Object):void
 
 public function disconnect():void
 {
+	nc.stopHeartbeat();
+	
 	// close the NetConnection
 	if (nc.connected) nc.close();
 	

@@ -12,7 +12,9 @@ package scripts.net
 	import flash.events.IOErrorEvent;
 	import flash.events.NetStatusEvent;
 	import flash.events.SecurityErrorEvent;
+	import flash.events.TimerEvent;
 	import flash.net.NetConnection;
+	import flash.utils.Timer;
 	
 	import events.CustomEvent;
 	
@@ -26,6 +28,10 @@ package scripts.net
 	public class NetConnectionManager extends NetConnection
 	{
 		
+		// the server removes a user who has not called heartbeat for more than 45 seconds
+		private var __heartbeatTimer:Timer = new Timer(15000);
+		
+		
 		public function NetConnectionManager():void
 		{
 			debugMsg("->  LOADED");
@@ -34,6 +40,7 @@ package scripts.net
 			addEventListener(SecurityErrorEvent.SECURITY_ERROR, onSecurityError, false,0,true);
 			addEventListener(AsyncErrorEvent.ASYNC_ERROR, onAsyncError, false,0,true);
 			addEventListener(IOErrorEvent.IO_ERROR, onIOError, false,0,true);
+			__heartbeatTimer.addEventListener(TimerEvent.TIMER, sendHeartbeat, false,0,true);
 		}
 		
 		
@@ -42,6 +49,30 @@ package scripts.net
 			arguments.unshift(command);
 			super.connect.apply(this, arguments);
 			debugMsg("createNetConnection->  command: "+command+"  arguments: "+arguments+"  proxyType: "+proxyType+"  uri: "+uri);
+		}
+		
+		
+		// tell the server this user is still here, call this after logging in
+		public function startHeartbeat():void
+		{
+			__heartbeatTimer.reset();
+			__heartbeatTimer.start();
+			
+			sendHeartbeat();
+		}
+		
+		
+		public function stopHeartbeat():void
+		{
+			__heartbeatTimer.stop();
+		}
+		
+		
+		private function sendHeartbeat(event:TimerEvent=null):void
+		{
+			if (connected) this.call("heartbeat", null);
+			
+			event = null;
 		}
 		
 		

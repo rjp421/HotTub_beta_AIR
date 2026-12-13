@@ -127,6 +127,8 @@ private function createLobby(event:CustomEvent):void
 	// re/set loggedOut to false
 	__appWideSingleton.loggedOut = false;
 	
+	loginPanel.nc.startHeartbeat();
+	
 	__appWideSingleton.userInfoObj.clientID = event.cloneCustomEvent().eventObj.clientID;
 	__appWideSingleton.userInfoObj.acctID = event.cloneCustomEvent().eventObj.acctID;
 	__appWideSingleton.userInfoObj.userID = event.cloneCustomEvent().eventObj.userID;
