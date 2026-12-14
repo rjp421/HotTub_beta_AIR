@@ -590,7 +590,7 @@ private function loginFailed(event:CustomEvent):void
 			//Alert.show("\n"+"\n"+"\n");
 		break;
 		case "toomanytries":
-			setLoginStatusInfo("Too many wrong passwords. Wait 15 minutes, then try again.");
+			setLoginStatusInfo("Too many incorrect logins. Wait 15 minutes, then try again.");
 		break;
 	}
 	event = null;
