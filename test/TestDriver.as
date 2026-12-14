@@ -43,6 +43,7 @@ package
 	 *   login <user> <protocol> [wrongpass]   (a user not in the passfile is a guest)
 	 *   logout | status | users | stats | quit
 	 *   drop (lose the connection without logging out) | cancel (the login button while connecting)
+	 *   loginfail <reason>                    (as if the server refused the login)
 	 *   logincancel <user> <protocol> <ms>    (log in, then press Cancel after that time)
 	 *   say <text> | pm <user> <text>
 	 *   devices | camera <name> | microphone <name>
@@ -221,6 +222,9 @@ package
 					break;
 				case "drop":
 					__nc.close();
+					break;
+				case "loginfail":
+					__nc.client.loginFail(words[1]);
 					break;
 				case "logincancel":
 					login(words[1], words[2], false);

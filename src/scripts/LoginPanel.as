@@ -589,6 +589,9 @@ private function loginFailed(event:CustomEvent):void
 			setLoginStatusInfo("Too many connections from your IP!");
 			//Alert.show("\n"+"\n"+"\n");
 		break;
+		case "toomanytries":
+			setLoginStatusInfo("Too many wrong passwords. Wait 15 minutes, then try again.");
+		break;
 	}
 	event = null;
 }
