@@ -12,6 +12,8 @@ package
 	import flash.filesystem.FileStream;
 	import flash.media.Camera;
 	import flash.media.Microphone;
+	import flash.media.SoundMixer;
+	import flash.media.SoundTransform;
 	import flash.system.Capabilities;
 	import flash.utils.Timer;
 	import flash.utils.setTimeout;
@@ -41,7 +43,7 @@ package
 	 * 
 	 * Commands:
 	 *   login <user> <protocol> [wrongpass]   (a user not in the passfile is a guest)
-	 *   logout | status | users | stats | quit
+	 *   logout | status | users | stats | statsevery <seconds, 0 stops> | quality low|medium|high|hd | silent | quit
 	 *   drop (lose the connection without logging out) | cancel (the login button while connecting)
 	 *   loginfail <reason>                    (as if the server refused the login)
 	 *   logincancel <user> <protocol> <ms>    (log in, then press Cancel after that time)
@@ -161,6 +163,8 @@ package
 			if (__args.user)
 				setTimeout(login, 500, __args.user, __args.protocol ? __args.protocol : "rtmpe", false);
 			
+			startMonitor();
+
 			if (__args.cmdfile)
 			{
 				__cmdTimer = new Timer(250);
@@ -241,6 +245,19 @@ package
 					break;
 				case "stats":
 					logStats();
+					break;
+				case "silent":
+					// sound still arrives and is counted, only the speakers stay quiet (no echo through Stereo Mix)
+					SoundMixer.soundTransform = new SoundTransform(0);
+					log("SILENT");
+					break;
+				case "statsevery":
+					statsEvery(Number(words[1]));
+					break;
+				case "quality":
+					app.loginPanel[words[1] + "Quality_RB"].selected = true;
+					AppWide_Singleton.getInstance().setAppInfo("defaultQuality", words[1]);
+					log("QUALITY", words[1]);
 					break;
 				case "quit":
 					NativeApplication.nativeApplication.exit();
@@ -432,42 +449,162 @@ package
 		}
 		
 		
+		private static function round(n:Number, places:int=0):String
+		{
+			return isNaN(n) ? "-" : n.toFixed(places);
+		}
+
+
+		// the app writes a spot's stats into its info button's tooltip once a second, as "name = value" lines,
+		// and empties statsInfoObj again right after
+		private static function spotStats(spot:Object):Object
+		{
+			if (!spot.camSpotInfoBtn.toolTip) return null;
+			
+			var s:Object = {};
+			for each (var line:String in String(spot.camSpotInfoBtn.toolTip).split("\n"))
+			{
+				var pair:Array = line.split(" = ");
+				if (pair.length == 2) s[pair[0]] = pair[1];
+			}
+			
+			return s.videoByteCount == undefined ? null : s;
+		}
+		
+		
 		private static function logStats():void
 		{
 			var media:Object = app.lobby.mediaManager;
-			
+
 			if (media.localNetStream && (media.isMyVideoOn || media.isMyAudioOn))
 			{
-				log("SENDING", "videoBytes=" + media.localNetStream.info.videoByteCount + "  audioBytes=" + media.localNetStream.info.audioByteCount +
-					(media.camera ? "  camera=" + media.camera.name + "  cameraFPS=" + media.camera.currentFPS.toFixed(1) : "") +
-					(media.mic ? "  microphone=" + media.mic.name + "  activity=" + media.mic.activityLevel : ""));
+				var ns:Object = media.localNetStream;
+				var info:Object = ns.info;
+
+				// on the sending side, bufferLength is data not yet sent to the server
+				log("SENDING", "Bps=" + round(info.currentBytesPerSecond) + "  videoBps=" + round(info.videoBytesPerSecond) + "  audioBps=" + round(info.audioBytesPerSecond) +
+					"  videoBytes=" + info.videoByteCount + "  audioBytes=" + info.audioByteCount + "  unsentSec=" + round(ns.bufferLength, 2) +
+					"  SRTT=" + round(info.SRTT, 3) + "  videoLoss=" + round(info.videoLossRate, 3) + "  audioLoss=" + round(info.audioLossRate, 3) +
+					(media.camera ? "  cameraFPS=" + round(media.camera.currentFPS, 1) + "  size=" + media.camera.width + "x" + media.camera.height : "") +
+					(media.mic ? "  micRate=" + media.mic.rate + "  activity=" + round(media.mic.activityLevel) : ""));
 			}
-			
+
 			for (var i:int = 1; i <= 18; i++)
 			{
 				var spot:Object = app.lobby["camSpot" + i];
 				if (spot.userInfoObj.userID == 0 || spot.userInfoObj.userID == media.userID) continue;
-				
-				// the first time this only turns the stats on, ask again a few seconds later
-				if (!spot.hasStatsTimerListener)
+
+				var s:Object = spotStats(spot);
+				if (!s)
 				{
-					click(spot.camSpotInfoBtn);
-					log("RECEIVING", "stats turned on for " + spot.userInfoObj.userName);
+					log("RECEIVING", "from=" + spot.userInfoObj.userName + "  no stats yet");
 					continue;
 				}
-				
-				// the app puts the stats in this tooltip once a second, as "name = value" lines
-				var s:Object = {};
-				for each (var line:String in String(spot.camSpotInfoBtn.toolTip).split("\n"))
-				{
-					var pair:Array = line.split(" = ");
-					if (pair.length == 2) s[pair[0]] = pair[1];
-				}
-				
-				
-				log("RECEIVING", "from=" + spot.userInfoObj.userName + "  videoBytes=" + s.videoByteCount + "  audioBytes=" + s.audioByteCount + "  fps=" + s.currentFPS + "  dropped=" + s.droppedFrames +
+
+				log("RECEIVING", "from=" + spot.userInfoObj.userName + "  fps=" + s.currentFPS + "  dropped=" + s.droppedFrames +
+					"  Bps=" + s.currentBytesPerSecond + "  videoBps=" + s.videoBytesPerSecond + "  audioBps=" + s.audioBytesPerSecond +
+					"  videoBytes=" + s.videoByteCount + "  audioBytes=" + s.audioByteCount +
+					"  bufferLength=" + round(Number(s.bufferLength), 3) + "  liveDelay=" + round(Number(s.liveDelay), 3) + "  SRTT=" + round(Number(s.SRTT), 3) +
+					"  videoLoss=" + round(Number(s.videoLossRate), 3) + "  audioLoss=" + round(Number(s.audioLossRate), 3) +
 					"  size=" + spot.camSpot_V.videoWidth + "x" + spot.camSpot_V.videoHeight + "  playingVideo=" + spot.isPlayingVideo + "  playingAudio=" + spot.isPlayingAudio);
 			}
+		}
+
+
+		// watches every video spot every 100 ms: turns its stats on, logs when the picture
+		// appears, and logs video or sound that stops arriving for more than 1 second
+		private static var __monitorTimer:Timer;
+		private static var __spots:Object = {};
+
+		private static function startMonitor():void
+		{
+			if (__monitorTimer) return;
+
+			__monitorTimer = new Timer(100);
+			__monitorTimer.addEventListener(TimerEvent.TIMER, checkSpots);
+			__monitorTimer.start();
+		}
+
+
+		private static function checkSpots(event:TimerEvent):void
+		{
+			if (!app.lobby || !app.lobby.mediaManager) return;
+
+			var now:Number = new Date().time;
+
+			for (var i:int = 1; i <= 18; i++)
+			{
+				var spot:Object = app.lobby["camSpot" + i];
+				var id:String = "camSpot" + i;
+				var userID:Number = spot.userInfoObj.userID;
+				var t:Object = __spots[id];
+
+				if (userID == 0 || userID == app.lobby.mediaManager.userID)
+				{
+					if (t) log("SPOT EMPTY", "from=" + t.userName + "  " + id);
+					delete __spots[id];
+					continue;
+				}
+
+				if (!t || t.userID != userID)
+				{
+					t = __spots[id] = {userID:userID, userName:spot.userInfoObj.userName, start:now, picture:false, video:-1, audio:-1, videoAt:now, audioAt:now, videoGap:false, audioGap:false};
+					log("SPOT FILLED", "from=" + t.userName + "  " + id);
+				}
+				
+				// the app can switch a spot's stats off again while setting it up, so keep switching them on
+				if (!spot.hasStatsTimerListener && now - (t.statsClickAt ? t.statsClickAt : 0) > 2000)
+				{
+					t.statsClickAt = now;
+					click(spot.camSpotInfoBtn);
+				}
+
+				if (!t.picture && spot.camSpot_V.videoWidth > 0)
+				{
+					t.picture = true;
+					log("PICTURE", "from=" + t.userName + "  after=" + (now - t.start) + "ms  size=" + spot.camSpot_V.videoWidth + "x" + spot.camSpot_V.videoHeight);
+				}
+
+				var s:Object = spotStats(spot);
+				if (!s) continue;
+
+				// the counts only change once a second, so a gap shows as more than 1.5 s without change
+				checkGap(t, "video", Number(s.videoByteCount), spot.isPlayingVideo, now);
+				checkGap(t, "audio", Number(s.audioByteCount), spot.isPlayingAudio, now);
+			}
+		}
+
+
+		private static function checkGap(t:Object, kind:String, bytes:Number, isPlaying:Boolean, now:Number):void
+		{
+			if (bytes != t[kind])
+			{
+				if (t[kind + "Gap"]) log(kind == "video" ? "VIDEO GAP END" : "AUDIO GAP END", "from=" + t.userName + "  lasted about " + ((now - t[kind + "At"]) / 1000).toFixed(1) + "s");
+				t[kind] = bytes;
+				t[kind + "At"] = now;
+				t[kind + "Gap"] = false;
+				return;
+			}
+
+			if (!isPlaying || t[kind + "Gap"] || now - t[kind + "At"] < 1500) return;
+
+			t[kind + "Gap"] = true;
+			log(kind == "video" ? "VIDEO GAP" : "AUDIO GAP", "from=" + t.userName + "  nothing new for " + ((now - t[kind + "At"]) / 1000).toFixed(1) + "s");
+		}
+
+
+		private static var __statsTimer:Timer;
+
+		private static function statsEvery(seconds:Number):void
+		{
+			if (__statsTimer) __statsTimer.stop();
+			__statsTimer = null;
+
+			if (!(seconds > 0)) return;
+
+			__statsTimer = new Timer(seconds * 1000);
+			__statsTimer.addEventListener(TimerEvent.TIMER, function(event:TimerEvent):void { logStats(); });
+			__statsTimer.start();
 		}
 		
 	}
