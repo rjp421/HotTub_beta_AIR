@@ -23,11 +23,14 @@ $xml = [IO.File]::ReadAllText("$bin\HotTub_beta_AIR-app.xml")
 $xml = $xml.Replace('<id>me.whohacked.HotTub</id>', "<id>me.whohacked.HotTub.test.$Name</id>")
 [IO.File]::WriteAllText("$run\app.xml", $xml)
 
+# the ObsCameraFix extension, unpacked by the build
+$extDir = "$bin\.as3mxml-unpackaged-anes"
+
 $appArgs = @("server=$Server", "protocol=$Protocol", "room=$Room", "cmdfile=$run\cmd.txt", "logfile=$run\log.txt")
 if ($User) { $appArgs += "user=$User" }
 if ($PassFile) { $appArgs += "passfile=$PassFile" }
 
-$quoted = (@("$run\app.xml", $bin, '--') + $appArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '
+$quoted = (@('-extdir', $extDir, "$run\app.xml", $bin, '--') + $appArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '
 $p = Start-Process $Adl -ArgumentList $quoted -RedirectStandardError "$run\trace.txt" -RedirectStandardOutput "$run\stdout.txt" -PassThru
 Set-Content "$run\pid.txt" $p.Id
 "started $Name, process $($p.Id), output in $run"

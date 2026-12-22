@@ -345,8 +345,7 @@ package scripts
 					
 					// TODO:
 					// warn the user if no frames arrive within a few seconds (camera.currentFPS stays 0).
-					// the OBS Virtual Camera opens, but never sends any frames to AIR:
-					// https://github.com/airsdk/Adobe-Runtime-Support/issues/2567
+					// the OBS Virtual Camera only works with the ObsCameraFix extension, see preinitializeHandler
 					__localNetStream.attachCamera(camera);
 					
 					if (!isPublishing())

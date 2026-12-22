@@ -15,6 +15,7 @@ import spark.components.Alert;
 
 import events.CustomEvent;
 
+import me.whohacked.ane.ObsCameraFix;
 import me.whohacked.app.AppWideDebug_Singleton;
 import me.whohacked.app.AppWideEventDispatcher_Singleton;
 import me.whohacked.app.AppWide_Singleton;
@@ -38,10 +39,16 @@ private function preinitializeHandler(event:FlexEvent):void
 	// AIR does not use this
 	//Security.allowDomain("*");
 	
+	// must run before the first use of Camera
+	var obsCameraFixResult:String = ObsCameraFix.install();
+	
 	__appWideSingleton = AppWide_Singleton.getInstance();
 	__appWideEventDispatcher = AppWideEventDispatcher_Singleton.getInstance();
 	
 	this.debugMode = __appWideSingleton.appInfoObj.debugMode;
+	
+	// debugMsg shows nothing here, the main window has no id
+	AppWideDebug_Singleton.getInstance().newDebugMessage("HotTub_beta_AIR", "preinitializeHandler->  ObsCameraFix: "+obsCameraFixResult);
 	
 	event = null;
 }

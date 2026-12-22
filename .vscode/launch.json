@@ -5,9 +5,10 @@
         "type": "swf",
         "request": "launch",
         "name": "Launch SWF",
-        "profile": "desktop",
+        "profile": "extendedDesktop",
         "program": "${workspaceFolder}/bin/HotTub_beta_AIR-app.xml",
         "args": [],
+        "extdir": "${workspaceFolder}/bin/.as3mxml-unpackaged-anes",
         "runtimeExecutable": "C:\\share\\dev\\AIR\\AIRSDK\\AIRSDK_51.5.1\\bin\\adl64.exe",
         "preLaunchTask": "ActionScript: compile debug - asconfig.json"
       }

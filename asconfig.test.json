@@ -8,6 +8,9 @@
 		"includes": [
 			"TestDriver"
 		],
+		"external-library-path": [
+			"libs/ObsCameraFix.ane"
+		],
 		"output": "bin/test/HotTub_beta_AIR.swf",
 		"static-link-runtime-shared-libraries": true
 	},

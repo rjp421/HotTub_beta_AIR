@@ -4,11 +4,20 @@
 		"source-path": [
 			"src"
 		],
+		"external-library-path": [
+			"libs/ObsCameraFix.ane"
+		],
 		"output": "bin/HotTub_beta_AIR.swf",
 		"static-link-runtime-shared-libraries": true
 	},
 	"airOptions": {
-		"output": "bin/HotTub_beta_AIR.air",
+		"windows": {
+			"target": "native",
+			"output": "bin/HotTub_beta_AIR.exe"
+		},
+		"extdir": [
+			"libs"
+		],
 		"files": [
 			{
 				"file": "src/assets",

@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <application xmlns="http://ns.adobe.com/air/application/51.5">
 	<id>me.whohacked.HotTub</id>
-	<versionNumber>0.0.5</versionNumber>
+	<versionNumber>0.0.6</versionNumber>
 	<filename>HotTub_beta_AIR</filename>
 	<name>HotTub_beta_AIR</name>
+	<!-- the only profile that allows extensions -->
+	<supportedProfiles>extendedDesktop</supportedProfiles>
 	<initialWindow>
 		<content>[Path to content will be replaced by Visual Studio Code]</content>
 		<visible>true</visible>
 	</initialWindow>
+	<extensions>
+		<extensionID>me.whohacked.ane.ObsCameraFix</extensionID>
+	</extensions>
 </application>
