@@ -1,0 +1,20 @@
+{
+	"config": "air",
+	"compilerOptions": {
+		"source-path": [
+			"src",
+			"debug"
+		],
+		"includes": [
+			"UseProductionServer"
+		],
+		"external-library-path": [
+			"libs/ObsCameraFix.ane"
+		],
+		"output": "bin/production-debug/HotTub_beta_AIR.swf",
+		"static-link-runtime-shared-libraries": true
+	},
+	"mainClass": "HotTub_beta_AIR",
+	"application": "src/HotTub_beta_AIR-app.xml",
+	"copySourcePathAssets": true
+}
