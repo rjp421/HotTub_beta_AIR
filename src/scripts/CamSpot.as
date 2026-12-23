@@ -714,11 +714,7 @@ public function resizeCamSpot(w:int, h:int):void
 		__camSpot_UIC.height = h;
 	}
 	
-	if (__camSpot_V)
-	{
-		__camSpot_V.width = w;
-		__camSpot_V.height = h;
-	}
+	if (__camSpot_V) resizeVideo();
 	
 	if (this.id == "camSpot6")
 	{
@@ -775,6 +771,46 @@ public function resizeCamSpot(w:int, h:int):void
 	userName_L.width = ((this.width - btnVGroup.width) - btnVGroup.width);
 	
 	camSpotVolume_VS.width = btnVGroup.width;
+}
+
+
+// fits the Video in this camSpot, and turns the picture upright.
+// phones send their cam sideways when held in portrait, and say how far
+// to turn it (0, 90 or -90) as videoRotation in the MetaData.
+// it is missing from any other user, which means it is already upright.
+private function resizeVideo():void
+{
+	var videoRotation:Number = userMetaData ? Number(userMetaData.videoRotation) : 0;
+	
+	// the size has to be set before it is rotated
+	__camSpot_V.rotation = 0;
+	
+	if ((videoRotation != 90) && (videoRotation != -90))
+	{
+		__camSpot_V.x = 0;
+		__camSpot_V.y = 0;
+		__camSpot_V.width = this.width;
+		__camSpot_V.height = this.height;
+		return;
+	}
+	
+	// the turned picture is as tall as the camSpot, and keeps its shape
+	var videoWidth:Number = this.height;
+	var videoHeight:Number = this.height * this.height / this.width;
+	
+	__camSpot_V.width = videoWidth;
+	__camSpot_V.height = videoHeight;
+	__camSpot_V.rotation = videoRotation;
+	
+	// it rotates around its top left corner, so move it back to the center
+	if (videoRotation == 90)
+	{
+		__camSpot_V.x = (this.width + videoHeight) / 2;
+		__camSpot_V.y = 0;
+	} else {
+		__camSpot_V.x = (this.width - videoHeight) / 2;
+		__camSpot_V.y = this.height;
+	}
 }
 
 
@@ -1826,6 +1862,9 @@ public function onMetaData(infoObj:Object):void
 	
 	// set this camSpot users` MetaData...
 	userMetaData = infoObj;
+	
+	// phones send this again each time they are turned
+	if (__camSpot_V) resizeVideo();
 	
 	// add extra data not sent by the user.
 	userMetaData.camSpotID = this.id;
